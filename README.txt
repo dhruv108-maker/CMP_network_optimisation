@@ -228,3 +228,100 @@ that minimize one or more of these values.
 This project provides a clean and simple
 foundation for solving CMP.
 --------------------------------------------------------
+
+
+
+
+
+
+--------------------------------------------------------
+ACO Model first iteration -
+
+
+CMP – INITIAL ACO BASELINE RECORD
+================================
+
+Model Type:
+-----------
+Ant Colony Optimization (ACO) – Baseline Model
+
+Purpose:
+--------
+To evaluate the initial performance of an arc-level ACO model on a
+multi-modal, multi-arc Convoy Movement Problem (CMP) graph without
+additional constraints.
+
+Graph Description:
+------------------
+- Graph Type      : Directed Multi-Graph
+- Nodes           : 55
+- Arcs            : Multiple arcs allowed between same node pairs
+- Transport Modes : Road, Rail, Air
+- Data Source     : edges_55_multiarc.csv
+
+Objective Function (Single Objective):
+--------------------------------------
+Minimize total travel time of a single convoy.
+
+Fitness Function:
+-----------------
+Total Travel Time = Sum of travel_time_hr over selected arcs
+
+ACO Parameters:
+---------------
+- Number of Ants        : 20
+- Number of Iterations : 50
+- Alpha (pheromone)    : 1.0
+- Beta (heuristic)     : 2.0
+- Evaporation Rate     : 0.5
+- Heuristic            : 1 / travel_time_hr
+
+Experiment Setup:
+-----------------
+- Start Node : 0
+- End Node   : 30
+- Constraints:
+  * No headway constraints
+  * No time windows
+  * No mode restrictions
+  * No congestion or conflict modeling
+
+Results:
+--------
+- Best Path Found:
+  0 → 40 → 30
+
+- Total Travel Time:
+  0.03584 hours (~2.15 minutes)
+
+- Convergence Behavior:
+  The best solution was found in the first iteration and remained
+  unchanged across all 50 iterations.
+
+Observations:
+-------------
+- The model converged very quickly due to the presence of highly
+  dominant air arcs with extremely low travel times.
+- Air routes dominate the solution space because no penalties or
+  restrictions are currently applied.
+- This behavior confirms correct exploitation by ACO but also
+  highlights the need for additional constraints or multi-objective
+  trade-offs.
+
+Conclusion:
+-----------
+The baseline ACO model is functionally correct and successfully
+operates on a multi-arc CMP graph. However, the absence of constraints
+leads to trivial solutions dominated by fastest transport modes.
+This baseline serves as a reference point for future extensions.
+
+Next Steps:
+-----------
+- Introduce multi-objective fitness (time, cost, CO₂)
+- Apply penalties or limits on air routes
+- Add local search (Hybrid ACO)
+- Introduce CMP-specific constraints (headway, time windows)
+
+Status:
+-------
+Baseline established. Ready for constrained and multi-objective modeling.
