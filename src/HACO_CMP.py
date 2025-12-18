@@ -1,6 +1,7 @@
 import random
 import pandas as pd
 from collections import defaultdict
+from builds.visualise import visualize_solution
 
 # ===============================
 # CONFIG
@@ -8,7 +9,7 @@ from collections import defaultdict
 EDGE_FILE = "data/cmp_55_demo/edges_55_multiarc.csv"
 
 MAX_ANT  = 20
-MAX_ITER = 50
+MAX_ITER = 54 # number of nodes minus one (n-1)
 
 ALPHA = 1.0   # pheromone importance
 BETA  = 2.0   # heuristic importance
@@ -19,7 +20,7 @@ SOURCE = 0
 DEST   = 54
 
 CONSTRAINTS = {
-    "T_MAX": 3.5,
+    "T_MAX": 3.5, # 3.5 hours
     "A_MAX": 1
 }
 # ===============================
@@ -171,3 +172,6 @@ if best_path is not None:
     print("Final Fitness:", best_fitness)
 else:
     print("No feasible path found.")
+
+if best_path is not None:
+    visualize_solution(edges_df, best_path, SOURCE, DEST)
