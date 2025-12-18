@@ -4,9 +4,13 @@ import pandas as pd
 EDGE_FILE = "data/cmp_55_demo/edges_55_multiarc.csv"  # your CSV
 START_NODE = 0
 
-W_TIME = 0.6
-W_COST = 0.25
-W_CO2  = 0.15
+# Mean Travel Time (hr):  0.16611509822462336
+# Mean Cost ($):  976.4414376367715
+# CO2 Emmisions 5.104344355045136
+
+W_TIME = 0.16611509822462336
+W_COST = 976.4414376367715
+W_CO2  = 5.104344355045136
 # ---------------------------------------
 
 # Load data
