@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import pickle
 from matplotlib.lines import Line2D
 
-POS_FILE = "data/cmp_55_demo/node_positions.pkl"
+POS_FILE = "data/cmp_55/node_positions.pkl"
 
 MODE_STYLE = {
     "road": {"color": "black", "style": "solid"},

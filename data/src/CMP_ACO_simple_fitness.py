@@ -1,7 +1,7 @@
 import pandas as pd
 
 # ---------------- CONFIG ----------------
-EDGE_FILE = "data/cmp_55_demo/edges_55_multiarc.csv"  # your CSV
+EDGE_FILE = "data/cmp_55/edges_55_multiarc.csv"  # your CSV
 START_NODE = 0
 
 # Mean Travel Time (hr):  0.16611509822462336
