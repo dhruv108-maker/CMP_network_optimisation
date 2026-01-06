@@ -8,7 +8,7 @@ from math import sqrt
 # ---------- CONFIG ----------
 N_NODES = 55
 RANDOM_SEED = 42
-OUT_DIR = Path("data/cmp_55_demo")   # change if needed
+OUT_DIR = Path("data/cmp_55")   # change if needed
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 # ----------------------------
 
@@ -53,21 +53,32 @@ for u, v in G_base.edges():
     k = rng.integers(1, 4)
     chosen_modes = rng.choice(modes, size=k, replace=False)
 
+
+# | Mode | Typical CO₂ range (kg/km) | What you used |
+# | ---- | ------------------------- | ------------- |
+# | Road | 0.18 – 0.22               | **0.20**      |
+# | Rail | 0.08 – 0.15               | 0.12          |
+# | Air  | 0.5 – 0.8                 | 0.6           |
+
+
+# Road operational cost range: 0.4 – 0.7 USD/km
+
+
     for mode in chosen_modes:
         mode = str(mode)  #✅ FORCE Python string
         # Simple mode-specific parameters
         if mode == "road":
             speed = 60.0          # km/h
-            cost_per_km = 40.0    # arbitrary units
-            co2_per_km = 0.25     # kg/km
+            cost_per_km = 0.55    # arbitrary units
+            co2_per_km = 0.7     # kg/km
         elif mode == "rail":
             speed = 80.0
-            cost_per_km = 25.0
-            co2_per_km = 0.12
+            cost_per_km = 0.55
+            co2_per_km = 0.115
         else:  # air
-            speed = 500.0
-            cost_per_km = 120.0
-            co2_per_km = 0.6
+            speed = 600.0
+            cost_per_km = 4.09
+            co2_per_km = 0.65
 
         travel_time_hr = distance_km / speed
         cost = distance_km * cost_per_km

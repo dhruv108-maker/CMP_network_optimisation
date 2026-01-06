@@ -6,12 +6,12 @@ from builds.visualise import visualize_solution
 # ===============================
 # CONFIG
 # ===============================
-EDGE_FILE = "data/cmp_55_demo/edges_55_multiarc.csv"
+EDGE_FILE = "data/cmp_55/edges_55_multiarc.csv"
 
 MAX_ANT  = 20
 MAX_ITER = 54 # number of nodes minus one (n-1)
 
-ALPHA = 1.0   # pheromone importance
+ALPHA = 1.0   # pheromone importanceAMax
 BETA  = 2.0   # heuristic importance
 RHO   = 0.3   # evaporation rate
 Q     = 1.0   # pheromone deposit factor

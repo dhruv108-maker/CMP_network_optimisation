@@ -2,8 +2,8 @@ import networkx as nx
 import pandas as pd
 import pickle
 
-EDGE_FILE = "data/cmp_55_demo/edges_55_multiarc.csv"
-OUT_FILE  = "data/cmp_55_demo/node_positions.pkl"
+EDGE_FILE = "data/cmp_55/edges_55_multiarc.csv"
+OUT_FILE  = "data/cmp_55/node_positions.pkl"
 
 edges_df = pd.read_csv(EDGE_FILE)
 

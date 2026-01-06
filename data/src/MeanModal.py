@@ -4,7 +4,7 @@ import pandas as pd
 #        'co2_kg'],
 #       dtype='object')
 
-EDGE_FILE = "data/cmp_55_demo/edges_55_multiarc.csv"
+EDGE_FILE = "data/cmp_55/edges_55_multiarc.csv"
 
 df = pd.read_csv(EDGE_FILE)
 
