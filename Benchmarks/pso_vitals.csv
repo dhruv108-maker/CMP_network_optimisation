@@ -1,0 +1,2 @@
+algorithm,best_fitness,travel_time_hr,total_cost,total_co2_kg,path_edges,path_nodes,air_edges_used,runtime_sec,particles,iterations,convergence_iteration,weather_delay_factor,t_max
+PSO,9.793699107348903,6.324956955045826,112.13556552530972,40.776569281930804,3,4,0,1.6754300594329834,50,54,0,1.8613503979645245,24.94

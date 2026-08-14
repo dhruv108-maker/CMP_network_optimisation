@@ -1,0 +1,2 @@
+algorithm,best_fitness,travel_time_hr,total_cost,total_co2_kg,path_edges,path_nodes,air_edges_used,runtime_sec,generations,population_size,convergence_generation,weather_delay_factor,t_max
+GA,10.541630815205497,6.807985462012834,120.69920875301278,43.89062136473191,3,4,0,1.7083570957183838,54,50,8,1.8613503979645245,24.94

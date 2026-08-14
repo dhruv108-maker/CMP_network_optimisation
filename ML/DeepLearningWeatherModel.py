@@ -1,44 +1,86 @@
-import sklearn
 import pandas as pd
 import numpy as np
-from sklearn.neural_network import MLPRegressor
 import joblib
+
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPRegressor
+
 # =========================================================
-# CONFIG
+# CONFIGURATION
 # =========================================================
+
 RANDOM_SEED = 42
-N_SAMPLES = 1200
-rng = np.random.default_rng(RANDOM_SEED)
+
 # =========================================================
-# SYNTHETIC DATA GENERATION (ALIGNED WITH KASHMIR CLIMATE LITERATURE)
+# LOAD WEATHER DATA
 # =========================================================
 
-data = pd.read_csv("synthetic_weather_data.csv")
+data = pd.read_csv("weather_data.csv")
 
-# Delay factor derived from research trends
+# =========================================================
+# SYNTHETIC DELAY MODEL
+# (Based on transportation/weather literature)
+# =========================================================
+
 data["delay_factor"] = (
-    1
-    + 0.015 * data["precip_mm"]
-    + 0.01 * data["cloud_pct"]
-    + np.where(data["temp_c"] < 2, 0.25, 0)
+      1.0
+    + 0.012 * data["precip_mm"]
+    + 0.006 * data["precip_hours"]
+    + 0.010 * data["wind_speed_kmh"]
+    + 0.004 * data["wind_gust_kmh"]
+    - 0.006 * data["temp_mean_c"]
+    + np.where(data["temp_mean_c"] < 0, 0.30, 0)
+    + np.where(data["snowfall_cm"] > 0, 0.45, 0)
+    + np.random.normal(0, 0.02, len(data))
 )
 
-X = data[["precip_mm", "temp_c", "cloud_pct", "season"]]
+# =========================================================
+# FEATURES
+# =========================================================
+
+features = [
+    "temp_mean_c",
+    "temp_max_c",
+    "temp_min_c",
+    "precip_mm",
+    "rain_mm",
+    "snowfall_cm",
+    "precip_hours",
+    "wind_speed_kmh",
+    "wind_gust_kmh",
+    "solar_radiation",
+    "evapotranspiration",
+    "month",
+    "season"
+]
+
+X = data[features]
 y = data["delay_factor"]
 
 # =========================================================
-# MODEL TRAINING
+# MLP MODEL
 # =========================================================
-model = MLPRegressor(
-    hidden_layer_sizes=(50, 25),
-    activation='relu',
-    solver='adam',
-    max_iter=500,
-    random_state=RANDOM_SEED
-)
+
+model = Pipeline([
+    ("scaler", StandardScaler()),
+    ("mlp", MLPRegressor(
+        hidden_layer_sizes=(128, 64, 32),
+        activation="relu",
+        solver="adam",
+        learning_rate_init=0.001,
+        alpha=1e-4,
+        batch_size=32,
+        max_iter=1000,
+        early_stopping=True,
+        validation_fraction=0.15,
+        n_iter_no_change=25,
+        random_state=RANDOM_SEED
+    ))
+])
 
 model.fit(X, y)
 
 joblib.dump(model, "weather_delay_model.pkl")
 
-print("✅ Weather ML model trained and saved")
+print("Weather delay prediction model trained successfully.")

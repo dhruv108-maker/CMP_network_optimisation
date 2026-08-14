@@ -1,0 +1,169 @@
+{
+"project": {
+"name": "CMP Benchmarking",
+"weather_model_file": "weather_delay_model.pkl"
+},
+
+"paths": {
+"edge_file": "data/GIS/Kashmir/Layouts/edges.csv",
+"node_file": "data/GIS/Kashmir/Layouts/nodes.csv",
+"node_positions_file": "data/GIS/Kashmir/Layouts/node_positions.pkl",
+
+
+"output_dir": "outputs/benchmark",
+"graphs_dir": "outputs/benchmark/graphs",
+
+"all_runs_csv": "benchmark_all_runs.csv",
+"summary_csv": "benchmark_summary.csv",
+
+"summary_plot_fitness": "benchmark_fitness.png",
+"summary_plot_runtime": "benchmark_runtime.png",
+"summary_plot_cost": "benchmark_cost.png",
+"summary_plot_co2": "benchmark_co2.png"
+
+
+},
+
+"graph": {
+"source": 0,
+"dest": 86,
+
+
+"auto_select_source_dest": false,
+
+"visualize_best_path": true,
+"visualize_all_algorithms": true,
+
+"visualize_max_nodes": 1000,
+
+"figure_title_prefix": "CMP Benchmark",
+
+"largest_connected_component_only": true
+
+
+},
+
+"weather": {
+"precip_mm": 14,
+"temp_c": 3,
+"cloud_pct": 65,
+"season": 0
+},
+
+"constraints": {
+"a_max": 1,
+
+
+"t_max_mode": "shortest_path",
+
+"tmax_multiplier": 1.5,
+
+"safety_margin": 0.20,
+
+"max_hops_multiplier": 3
+
+
+},
+
+"benchmark": {
+"num_runs": 50,
+
+
+"base_seed": 42,
+
+"parallel_mode": "process",
+
+"parallel_workers": 1,
+
+"verbose": false,
+
+"use_gpu": true,
+
+"gpu_backend": "cupy",
+
+"gpu_batch_size": 2048,
+
+"gpu_min_route_len": 8,
+
+"gpu_reserve_mb": 2048,
+
+"gpu_store_norm_cost": true,
+"gpu_store_heuristics": true,
+"gpu_store_pheromones": true,
+
+"save_route_visuals": true,
+"save_convergence_plots": true
+
+
+},
+
+"haco": {
+"max_ant": 55,
+
+
+"max_iter": 88,
+
+"alpha": 1.9,
+"beta": 2.5,
+
+"rho": 0.30,
+
+"q": 1.0
+
+
+},
+
+"ga": {
+"population_size": 50,
+
+
+"generations": 88,
+
+"crossover_rate": 0.80,
+
+"mutation_rate": 0.20
+
+
+},
+
+"pso": {
+"particles": 50,
+
+
+"iterations": 88,
+
+"w": 0.40,
+
+"c1": 0.40,
+
+"c2": 0.20
+
+
+},
+
+"gwo": {
+"wolves": 50,
+
+
+"iterations": 88
+
+
+},
+
+"plotting": {
+"dpi": 600,
+
+
+"figure_width": 12,
+
+"figure_height": 8,
+
+"bar_width": 0.65,
+
+"rotate_x_labels": 0,
+
+"save_format": "png"
+
+
+}
+}

@@ -1,27 +1,24 @@
-import networkx as nx
 import pandas as pd
 import pickle
 
-EDGE_FILE = "data/cmp_89/edges_89_multiarc.csv"
-OUT_FILE  = "data/cmp_89/node_positions.pkl"
+NODE_FILE = "data/GIS/Kashmir/Layouts/nodes.csv"
+OUT_FILE = "data/GIS/Kashmir/Layouts/node_positions.pkl"
 
-edges_df = pd.read_csv(EDGE_FILE)
+nodes_df = pd.read_csv(NODE_FILE)
 
-# Build MULTI graph
-G = nx.MultiDiGraph()
-for _, arc in edges_df.iterrows():
-    G.add_edge(arc["u"], arc["v"], mode=arc["mode"])
+pos = {
+    int(row["node_id"]): (
+        float(row["lon"]),
+        float(row["lat"])
+    )
+    for _, row in nodes_df.iterrows()
+}
 
-# IMPORTANT: tune these to visually match your figure
-pos = nx.spring_layout(
-    G,
-    seed=42,
-    k=1.3,        # spacing
-    iterations=200
-)
-
-# Save positions
 with open(OUT_FILE, "wb") as f:
     pickle.dump(pos, f)
 
-print("✅ Node positions saved to", OUT_FILE)
+print("Saved:", OUT_FILE)
+print("Nodes:", len(pos))
+
+sample = next(iter(pos.items()))
+print("Example:", sample)

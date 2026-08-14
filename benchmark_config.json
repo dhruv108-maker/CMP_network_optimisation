@@ -1,0 +1,136 @@
+{
+"project": {
+"name": "CMP Benchmarking",
+"weather_model_file": "weather_delay_model.pkl"
+},
+
+"paths": {
+"edge_file": "data/GIS/Guj-Ahm/Layouts/edges.csv",
+"node_file": "data/GIS/Guj-Ahm/Layouts/nodes.csv",
+"output_dir": "outputs/GIS-benchmark",
+
+
+"all_runs_csv": "benchmark_all_runs.csv",
+"summary_csv": "benchmark_summary.csv",
+
+"summary_plot_fitness": "benchmark_fitness.png",
+"summary_plot_runtime": "benchmark_runtime.png",
+"summary_plot_cost": "benchmark_cost.png",
+"summary_plot_co2": "benchmark_co2.png",
+
+"graphs_dir": "graphs"
+
+
+},
+
+"graph": {
+"source": 486,
+"dest": 1282,
+
+
+"largest_connected_component_only": true,
+"auto_select_source_dest": false,
+
+"visualize_best_path": true,
+"figure_title_prefix": "CMP Benchmark"
+
+
+},
+
+"weather": {
+"precip_mm": 14,
+"temp_c": 3,
+"cloud_pct": 65,
+"season": 0
+},
+
+"constraints": {
+"a_max": 1,
+
+
+"t_max_mode": "shortest_path",
+"tmax_multiplier": 1.8,
+
+"safety_margin": 0.2
+
+
+},
+
+"benchmark": {
+"num_runs": 3,
+
+
+"base_seed": 42,
+
+"parallel_workers": 4,
+"parallel_mode": "process",
+
+"use_gpu": false,
+"gpu_backend": "numpy",
+"gpu_min_route_len": 64,
+
+"verbose": false,
+
+"save_convergence_plots": true,
+"save_route_visuals": true
+
+
+},
+
+"ga": {
+"population_size": 10,
+
+
+"generations": 5,
+
+"crossover_rate": 0.80,
+"mutation_rate": 0.20,
+
+"elitism_rate": 0.10
+
+
+},
+
+"pso": {
+"particles": 30,
+
+
+"iterations": 50,
+
+"w": 0.50,
+"c1": 0.30,
+"c2": 0.20
+
+
+},
+
+"gwo": {
+"wolves": 30,
+
+
+"iterations": 50
+
+
+},
+
+"haco": {
+"max_ant": 30,
+
+
+"max_iter": 50,
+
+"alpha": 1.5,
+"beta": 2.0,
+
+"rho": 0.20,
+"q": 1.0
+
+
+},
+
+"plotting": {
+"bar_width": 0.65,
+"dpi": 220,
+"rotate_x_labels": 0
+}
+}

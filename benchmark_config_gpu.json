@@ -1,0 +1,127 @@
+{
+  "project": {
+    "name": "CMP Benchmarking",
+    "weather_model_file": "weather_delay_model.pkl"
+  },
+
+  "paths": {
+    "edge_file": "data/GIS/Kashmir/Layouts/edges.csv",
+    "node_file": "data/GIS/Kashmir/Layouts/nodes.csv",
+    "node_positions_file": "data/GIS/Kashmir/Layouts/node_positions.pkl",
+
+    "output_dir": "benchmark",
+    "graphs_dir": "benchmark/graphs",
+
+    "all_runs_csv": "benchmark_all_runs.csv",
+    "summary_csv": "benchmark_summary.csv",
+
+    "summary_plot_fitness": "graphs/fitness_comparison.png",
+    "summary_plot_runtime": "graphs/runtime_comparison.png",
+    "summary_plot_cost": "graphs/cost_comparison.png",
+    "summary_plot_co2": "graphs/co2_comparison.png"
+  },
+
+  "weather": {
+    "precip_mm": 14,
+    "temp_c": 3,
+    "cloud_pct": 65,
+    "season": 0
+  },
+
+  "graph": {
+    "source": 1,
+    "dest": 100,
+
+    "auto_select_source_dest": true,
+
+    "visualize_best_path": true,
+    "visualize_all_algorithms": true,
+    "visualize_max_nodes": 300,
+
+    "largest_connected_component_only": true,
+
+    "source_selection": "random_out_degree",
+    "destination_selection": "farthest_dijkstra"
+  },
+
+  "constraints": {
+    "a_max": 1,
+
+    "safety_margin": 5.0,
+
+    "auto_calculate_tmax": true,
+
+    "max_hops_multiplier": 3
+  },
+
+  "haco": {
+    "max_ant": 50,
+    "max_iter": 50,
+
+    "alpha": 1.8,
+    "beta": 2.2,
+    "rho": 0.15,
+    "q": 200
+  },
+
+  "ga": {
+    "population_size": 30,
+    "generations": 50,
+
+    "crossover_rate": 0.8,
+    "mutation_rate": 0.2
+  },
+
+  "pso": {
+    "particles": 30,
+    "iterations": 50,
+
+    "w": 0.4,
+    "c1": 0.3,
+    "c2": 0.3
+  },
+
+  "gwo": {
+    "wolves": 30,
+    "iterations": 50
+  },
+
+  "benchmark": {
+    "num_runs": 5,
+
+    "base_seed": 42,
+
+    "parallel_workers": 1,
+
+    "verbose": false,
+
+    "use_gpu": true,
+    "gpu_backend": "cupy",
+
+    "gpu_batch_size": 2048,
+
+    "gpu_min_route_len": 4,
+
+    "gpu_reserve_mb": 2048,
+
+    "gpu_store_norm_cost": true,
+    "gpu_store_heuristics": true,
+    "gpu_store_pheromones": true,
+
+    "save_route_visuals": true,
+    "save_convergence_plots": true
+  },
+
+  "plotting": {
+    "dpi": 600,
+
+    "figure_width": 12,
+    "figure_height": 8,
+
+    "bar_width": 0.65,
+
+    "rotate_x_labels": 0,
+
+    "save_format": "png"
+  }
+}
