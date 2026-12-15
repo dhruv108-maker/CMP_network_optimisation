@@ -28,7 +28,7 @@ REQUIRED = {
 CONTROL_FEATURES = ["hour_sin", "hour_cos", "is_weekend"]
 
 
-def _design(frame: pd.DataFrame, include_weather: bool):
+def _design(frame: pd.DataFrame, include_weather: bool, columns=None):
     timestamp = pd.to_datetime(frame["traversal_start_time"], errors="coerce")
     hour = timestamp.dt.hour + timestamp.dt.minute / 60.0
     controls = pd.DataFrame({
@@ -42,14 +42,18 @@ def _design(frame: pd.DataFrame, include_weather: bool):
         if controls[c].nunique(dropna=False) > 1
     ]
     controls = controls[keep_controls]
+    design = controls
     if include_weather:
         weather = frame[WEATHER_FEATURES].astype(float).copy()
         weather["snowfall_log1p_cm"] = 1.0 - np.exp(
             -weather["snowfall_log1p_cm"].clip(lower=0.0)
         )
-        weather = weather.loc[:, weather.nunique(dropna=False) > 1]
-        return pd.concat([controls, weather], axis=1), controls.columns.tolist()
-    return controls, controls.columns.tolist()
+        if columns is None:
+            weather = weather.loc[:, weather.nunique(dropna=False) > 1]
+        design = pd.concat([controls, weather], axis=1)
+    if columns is not None:
+        design = design.reindex(columns=columns, fill_value=0.0)
+    return design, controls.columns.tolist()
 
 
 def _fit_ols(x: np.ndarray, y: np.ndarray):
@@ -136,10 +140,8 @@ def train(input_csv: str, output_json: str, report_json: str):
 
         xw_tr, control_names = _design(tr, True)
         x0_tr, _ = _design(tr, False)
-        xw_te, _ = _design(te, True)
-        xw_te = xw_te.reindex(columns=xw_tr.columns, fill_value=0.0)
-        x0_te, _ = _design(te, False)
-        x0_te = x0_te.reindex(columns=x0_tr.columns, fill_value=0.0)
+        xw_te, _ = _design(te, True, columns=xw_tr.columns)
+        x0_te, _ = _design(te, False, columns=x0_tr.columns)
         ytr = tr.target_log_ratio.to_numpy(float)
         yte = te.target_log_ratio.to_numpy(float)
         coef_weather, singular = _fit_ols(xw_tr.to_numpy(float), ytr)
