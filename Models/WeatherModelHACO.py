@@ -14,13 +14,20 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from builds.visualise import visualize_solution
 
 
-from weather_impact import weather_adjusted_travel_time, DEFAULT_WEATHER_CONFIG
+from weather_impact import (\n    weather_adjusted_travel_time, DEFAULT_WEATHER_CONFIG, load_weather_model\n)
 from weather_edge_mapping import attach_weather_to_edges
 
 # No global corridor factor. Weather impact is evaluated per edge and mode.
 # The default is neutral until independently calibrated parameters and
 # traversal-matched edge weather observations are supplied.
-WEATHER_IMPACT_CONFIG = DEFAULT_WEATHER_CONFIG
+WEATHER_MODEL_PATH = os.getenv("WEATHER_DELAY_MODEL_PATH")
+WEATHER_IMPACT_CONFIG = (
+    load_weather_model(WEATHER_MODEL_PATH)
+    if WEATHER_MODEL_PATH
+    else DEFAULT_WEATHER_CONFIG
+)
+if WEATHER_MODEL_PATH:
+    print(f"Loaded calibrated weather model: {WEATHER_MODEL_PATH}")
 
 def edge_time(edge):
     return weather_adjusted_travel_time(edge, WEATHER_IMPACT_CONFIG)
