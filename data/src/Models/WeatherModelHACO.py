@@ -10,6 +10,9 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from weather_impact import weather_adjusted_travel_time, DEFAULT_WEATHER_CONFIG
 from visualise import visualize_solution
 
+# Neutral until calibrated parameters and edge-traversal weather are available.
+WEATHER_IMPACT_CONFIG = DEFAULT_WEATHER_CONFIG
+
 # ===============================
 # CONFIG
 # ===============================
