@@ -27,10 +27,6 @@ def load_weather_model(path: str | Path) -> dict[str, dict[str, Any]]:
         raise ValueError("Unsupported weather model artifact")
     result = {}
     for mode, model in artifact.get("modes", {}).items():
-        if model.get("feature_names") != sorted(model.get("feature_names", [])):
-            # Preserve declared feature order; this branch intentionally does
-            # not reorder the coefficient mapping.
-            pass
         result[str(mode).lower()] = {
             "weather_coefficients": model["weather_coefficients"]
         }
