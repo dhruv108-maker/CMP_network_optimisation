@@ -40,3 +40,14 @@ All thresholds, scales, weights and caps are calibration parameters. No values a
 
 ### Next verification
 Run `pytest -q tests/test_weather_impact.py`, then both HACO scripts. Validate edge coordinates, weather timestamps, feature units, and observed baseline/actual travel-time records before enabling coefficients or ML training.
+
+### Main-branch commit trail
+- `4b76d6ffa745dec877407272936ea00be1230af3`: shared formulation module.
+- `52250ea87141fe32d151f094e34d830550bac048`: unit tests.
+- `03f1f61fce5e8574ba45adeb4a61a9004dccf43e`: initial article change log.
+- `1cb434b2cfaf21b367c3bc82d0ed2d8b2dfcc764`: disable formula-trained RF workflow.
+- `10385d9b81b5e63bcd013afcbe476364318878a9`: disable formula-trained MLP workflow.
+- `d2ee057116308e6180c761fe3816dce4c7f339d6`: preserve baseline graph attributes.
+- `2769d1854dc1685a7d21e84585ea9d8462e2f1c8`, `8ee1dc07477095676ae3990b40217e3d2394ba3a`, `4aa7e9d1f4fbce971c96272b9e8780f0f9cbd661`, `16fd1ae9feb67d930c8c1cbaa904222508ca09b4`: integrate shared edge-time evaluation and correct import/configuration setup in the data/src HACO script.
+- `d56271cbca179b200491560a5ef9f4f837829e1a`: remove global factor from the main HACO implementation.
+
