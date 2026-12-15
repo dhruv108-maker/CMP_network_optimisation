@@ -187,3 +187,4 @@ Do not report empirical coefficients or improved predictive performance until th
 - Main-branch follow-up commits: `133d6e26790275cd23083536f7be2418e2957246`, `da31cb4f12a660b0da0efe470404d907d278f6bb`, `b2426ab52be96e49829f9adedcd9629a01af36e4`, `2ed0d2975d9a4492517a6896ef928fc11accbf15`, `e6f58a4d8dba3391ed9c6057167a0d911f717af0`, `4cba8d980a74918ca94f2f1b76e05186e9e25bd5`.
 
 - Holdout matrices are explicitly aligned to the training feature set so a feature constant in training but variable in the later period cannot silently change model dimensionality (`a53c9ebf36083a014fc9dd00e7d9310370270421`).
+- Corrected the HACO multiline import for the optional calibrated JSON loader (`f3e5a9b026b7b02371c46330b79115ad8a0c6410`).
