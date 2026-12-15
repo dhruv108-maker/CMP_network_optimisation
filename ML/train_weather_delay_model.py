@@ -37,8 +37,14 @@ def _design(frame: pd.DataFrame, include_weather: bool):
         "hour_cos": np.cos(2 * np.pi * hour / 24.0),
         "is_weekend": (timestamp.dt.dayofweek >= 5).astype(float),
     }, index=frame.index)
+    keep_controls = ["intercept"] + [
+        c for c in ("hour_sin", "hour_cos", "is_weekend")
+        if controls[c].nunique(dropna=False) > 1
+    ]
+    controls = controls[keep_controls]
     if include_weather:
         weather = frame[WEATHER_FEATURES].astype(float)
+        weather = weather.loc[:, weather.nunique(dropna=False) > 1]
         return pd.concat([controls, weather], axis=1), controls.columns.tolist()
     return controls, controls.columns.tolist()
 
@@ -53,15 +59,17 @@ def _fit_ols(x: np.ndarray, y: np.ndarray):
     return coef, singular
 
 
-def _metrics(y: np.ndarray, pred: np.ndarray):
+def _metrics(y: np.ndarray, pred: np.ndarray, baseline_minutes: np.ndarray):
     error = pred - y
     denom = float(np.sum((y - y.mean()) ** 2))
+    actual_minutes = baseline_minutes * np.exp(y)
+    predicted_minutes = baseline_minutes * np.exp(pred)
     return {
         "n": int(len(y)),
         "mae_log_ratio": float(np.mean(np.abs(error))),
         "rmse_log_ratio": float(np.sqrt(np.mean(error ** 2))),
         "r2_log_ratio": float(1.0 - np.sum(error ** 2) / denom) if denom > 0 else None,
-        "mae_travel_time_min": float(np.mean(np.abs(np.exp(pred) - np.exp(y)))),
+        "mae_travel_time_min": float(np.mean(np.abs(predicted_minutes - actual_minutes))),
     }
 
 
@@ -154,8 +162,8 @@ def train(input_csv: str, output_json: str, report_json: str):
             "train_rows": int(len(tr)),
             "test_rows": int(len(te)),
             "unique_train_dates": int(tr.traversal_start_time.dt.date.nunique()),
-            "weather_model": _metrics(yte, pred_weather),
-            "control_only_model": _metrics(yte, pred_control),
+            "weather_model": _metrics(yte, pred_weather, te.baseline_time_min.to_numpy(float)),
+            "control_only_model": _metrics(yte, pred_control, te.baseline_time_min.to_numpy(float)),
             "weather_coefficients": weather_coef,
             "design_condition_number": float(singular.max() / singular.min()),
             "weather_model_beats_control_on_test_mae": bool(
