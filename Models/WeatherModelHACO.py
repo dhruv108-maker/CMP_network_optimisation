@@ -5,6 +5,7 @@ import pandas as pd
 import networkx as nx
 from collections import defaultdict
 import sys
+import os
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -14,6 +15,7 @@ from builds.visualise import visualize_solution
 
 
 from weather_impact import weather_adjusted_travel_time, DEFAULT_WEATHER_CONFIG
+from weather_edge_mapping import attach_weather_to_edges
 
 # No global corridor factor. Weather impact is evaluated per edge and mode.
 # The default is neutral until independently calibrated parameters and
@@ -75,6 +77,34 @@ for col in ["u", "v"]:
 
 if "mode" not in edges_df.columns:
     edges_df["mode"] = "road"
+
+# Daily Open-Meteo snapshot mapping is opt-in and requires an explicit date.
+# Each edge is assigned the nearest representative grid point using its
+# geographic midpoint. The 350 km guard prevents silent long-range extrapolation.
+WEATHER_DATA_FILE = PROJECT_ROOT / "weather_data.csv"
+WEATHER_SCENARIO_DATE = os.getenv("WEATHER_SCENARIO_DATE")
+WEATHER_MAX_STATION_DISTANCE_KM = float(
+    os.getenv("WEATHER_MAX_STATION_DISTANCE_KM", "350")
+)
+if WEATHER_SCENARIO_DATE:
+    edges_df = attach_weather_to_edges(
+        edges_df,
+        nodes_df,
+        WEATHER_DATA_FILE,
+        WEATHER_SCENARIO_DATE,
+        max_station_distance_km=WEATHER_MAX_STATION_DISTANCE_KM,
+    )
+    print(
+        f"Weather mapped for {WEATHER_SCENARIO_DATE}: "
+        f"{len(edges_df)} edges; stations="
+        f"{edges_df['weather_location'].value_counts().to_dict()}; "
+        f"max station distance={edges_df['weather_station_distance_km'].max():.1f} km"
+    )
+else:
+    print(
+        "Weather-edge mapping disabled. Set WEATHER_SCENARIO_DATE=YYYY-MM-DD "
+        "to attach the daily Open-Meteo snapshot."
+    )
 
 edges_df["edge_id"] = edges_df.index
 
