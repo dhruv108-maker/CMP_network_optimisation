@@ -13,180 +13,16 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from builds.visualise import visualize_solution
 
 
-# ===============================
-# LOAD WEATHER ML MODEL
-# ===============================
-weather_model = joblib.load("weather_delay_model.pkl")
+from weather_impact import weather_adjusted_travel_time, DEFAULT_WEATHER_CONFIG
 
-import numpy as np
+# No global corridor factor. Weather impact is evaluated per edge and mode.
+# The default is neutral until independently calibrated parameters and
+# traversal-matched edge weather observations are supplied.
+WEATHER_IMPACT_CONFIG = DEFAULT_WEATHER_CONFIG
 
-# ============================================================
-# SELECT SCENARIO
-# ============================================================
-# Available:
-#   KASHMIR_SUMMER
-#   KASHMIR_WINTER
-#   KASHMIR_HEAVY_RAIN
-#   SILIGURI_MONSOON
-#   SILIGURI_EXTREME_MONSOON
-#   AHMEDABAD_SUMMER
-# ============================================================
+def edge_time(edge):
+    return weather_adjusted_travel_time(edge, WEATHER_IMPACT_CONFIG)
 
-SCENARIO = "KASHMIR_HEAVY_RAIN"
-
-# ============================================================
-# WEATHER SCENARIOS
-# ============================================================
-
-WEATHER_DATA = {
-
-    # --------------------------------------------------------
-    # Kashmir (Pleasant Summer)
-    # --------------------------------------------------------
-    "KASHMIR_SUMMER": {
-        "temp_mean_c": 14.0,
-        "temp_max_c": 22.0,
-        "temp_min_c": 8.0,
-        "precip_mm": 2.0,
-        "rain_mm": 2.0,
-        "snowfall_cm": 0.0,
-        "precip_hours": 1.0,
-        "wind_speed_kmh": 11.0,
-        "wind_gust_kmh": 24.0,
-        "solar_radiation": 25.5,
-        "evapotranspiration": 3.8,
-        "month": 6,
-        "season": 1
-    },
-
-    # --------------------------------------------------------
-    # Kashmir (Heavy Snowfall)
-    # --------------------------------------------------------
-    "KASHMIR_WINTER": {
-        "temp_mean_c": -6.0,
-        "temp_max_c": -1.0,
-        "temp_min_c": -12.0,
-        "precip_mm": 16.0,
-        "rain_mm": 0.0,
-        "snowfall_cm": 18.0,
-        "precip_hours": 10.0,
-        "wind_speed_kmh": 18.0,
-        "wind_gust_kmh": 42.0,
-        "solar_radiation": 6.5,
-        "evapotranspiration": 0.4,
-        "month": 1,
-        "season": 0
-    },
-
-    # --------------------------------------------------------
-    # Kashmir (Heavy Rain)
-    # --------------------------------------------------------
-    "KASHMIR_HEAVY_RAIN": {
-        "temp_mean_c": 16.5,
-        "temp_max_c": 21.0,
-        "temp_min_c": 12.0,
-        "precip_mm": 42.0,
-        "rain_mm": 42.0,
-        "snowfall_cm": 0.0,
-        "precip_hours": 15.0,
-        "wind_speed_kmh": 20.0,
-        "wind_gust_kmh": 46.0,
-        "solar_radiation": 8.2,
-        "evapotranspiration": 1.2,
-        "month": 7,
-        "season": 2
-    },
-
-    # --------------------------------------------------------
-    # Siliguri (Typical Monsoon)
-    # --------------------------------------------------------
-    "SILIGURI_MONSOON": {
-        "temp_mean_c": 28.5,
-        "temp_max_c": 33.5,
-        "temp_min_c": 25.4,
-        "precip_mm": 36.0,
-        "rain_mm": 36.0,
-        "snowfall_cm": 0.0,
-        "precip_hours": 14.0,
-        "wind_speed_kmh": 15.0,
-        "wind_gust_kmh": 31.0,
-        "solar_radiation": 11.5,
-        "evapotranspiration": 3.6,
-        "month": 7,
-        "season": 2
-    },
-
-    # --------------------------------------------------------
-    # Siliguri (Extreme Monsoon / Flood Conditions)
-    # --------------------------------------------------------
-    "SILIGURI_EXTREME_MONSOON": {
-        "temp_mean_c": 26.0,
-        "temp_max_c": 29.0,
-        "temp_min_c": 24.0,
-        "precip_mm": 120.0,
-        "rain_mm": 120.0,
-        "snowfall_cm": 0.0,
-        "precip_hours": 22.0,
-        "wind_speed_kmh": 28.0,
-        "wind_gust_kmh": 55.0,
-        "solar_radiation": 4.5,
-        "evapotranspiration": 1.8,
-        "month": 8,
-        "season": 2
-    },
-
-    # --------------------------------------------------------
-    # Ahmedabad (Peak Summer)
-    # --------------------------------------------------------
-    "AHMEDABAD_SUMMER": {
-        "temp_mean_c": 38.0,
-        "temp_max_c": 44.0,
-        "temp_min_c": 31.0,
-        "precip_mm": 0.0,
-        "rain_mm": 0.0,
-        "snowfall_cm": 0.0,
-        "precip_hours": 0.0,
-        "wind_speed_kmh": 17.0,
-        "wind_gust_kmh": 29.0,
-        "solar_radiation": 31.5,
-        "evapotranspiration": 8.1,
-        "month": 5,
-        "season": 1
-    }
-}
-
-# ============================================================
-# SELECTED WEATHER
-# ============================================================
-
-current_weather = WEATHER_DATA[SCENARIO]
-
-# ============================================================
-# MODEL INPUT
-# (Must match training feature order exactly)
-# ============================================================
-
-weather_input = np.array([[
-    current_weather["temp_mean_c"],
-    current_weather["temp_max_c"],
-    current_weather["temp_min_c"],
-    current_weather["precip_mm"],
-    current_weather["rain_mm"],
-    current_weather["snowfall_cm"],
-    current_weather["precip_hours"],
-    current_weather["wind_speed_kmh"],
-    current_weather["wind_gust_kmh"],
-    current_weather["solar_radiation"],
-    current_weather["evapotranspiration"],
-    current_weather["month"],
-    current_weather["season"]
-]])
-
-print(f"Scenario: {SCENARIO}")
-print(weather_input)
-
-DELAY_FACTOR = float(weather_model.predict(weather_input)[0])
-print(f"🌦️ Weather delay factor used: {DELAY_FACTOR:.3f}")
 
 # GPU is not needed here; this is graph search, not tensor math.
 
@@ -261,7 +97,7 @@ G = nx.DiGraph()
 for e in edges:
     u = int(e["u"])
     v = int(e["v"])
-    w = float(e["travel_time_hr"]) * DELAY_FACTOR
+    w = edge_time(e)
 
     G.add_edge(
         u,
@@ -293,7 +129,7 @@ for e in edges:
     G.add_edge(
         int(e["u"]),
         int(e["v"]),
-        weight=float(e["travel_time_hr"]) * DELAY_FACTOR,
+        weight=edge_time(e),
         distance=float(e["distance_km"]),
         edge_id=int(e["edge_id"])
     )
@@ -384,9 +220,9 @@ for e in edges:
 # HELPER FUNCTIONS
 # ===============================
 def normalized_cost(edge):
-    t_eff = float(edge["travel_time_hr"]) * DELAY_FACTOR
-    c_eff = float(edge["cost"]) * DELAY_FACTOR
-    e_eff = float(edge["co2_kg"]) * (1 + 0.3 * (DELAY_FACTOR - 1))
+    t_eff = edge_time(edge)
+    c_eff = float(edge["cost"])
+    e_eff = float(edge["co2_kg"])
     return (
         t_eff / MU["time"] +
         c_eff / MU["cost"] +
@@ -402,7 +238,7 @@ def heuristic(edge):
 
 
 def is_feasible(edge, state):
-    new_time = state["time"] + float(edge["travel_time_hr"]) * DELAY_FACTOR
+    new_time = state["time"] + edge_time(edge)
 
     remaining = dist_to_dest.get(int(edge["v"]), np.inf)
     if new_time + remaining > CONSTRAINTS["T_MAX"]:
@@ -457,7 +293,7 @@ def validate_route(route):
         nxt = int(e["v"])
         if nxt in visited:
             return False
-        total_time += float(e["travel_time_hr"]) * DELAY_FACTOR
+        total_time += edge_time(e)
         if total_time > CONSTRAINTS["T_MAX"]:
             return False
         visited.add(nxt)
@@ -534,7 +370,7 @@ def construct_route(guided=True, max_steps=None):
         state["path"].append(next_eid)
         state["current"] = int(edge["v"])
         state["visited"].add(int(edge["v"]))
-        state["time"] += float(edge["travel_time_hr"]) * DELAY_FACTOR
+        state["time"] += edge_time(edge)
         if edge["mode"] == "air":
             state["air_count"] += 1
 
@@ -712,7 +548,7 @@ def run_ga():
 
     runtime = time.time() - start_time
 
-    total_time = sum(float(edges[eid]["travel_time_hr"]) * DELAY_FACTOR for eid in best_path)
+    total_time = sum(edge_time(edges[eid]) for eid in best_path)
     total_cost = sum(float(edges[eid]["cost"]) for eid in best_path)
     total_co2 = sum(float(edges[eid]["co2_kg"]) for eid in best_path)
     air_edges = sum(1 for eid in best_path if edges[eid]["mode"] == "air")
@@ -730,7 +566,7 @@ def run_ga():
         "generations": GENERATIONS,
         "population_size": POP_SIZE,
         "convergence_generation": convergence_generation,
-        "weather_delay_factor": DELAY_FACTOR,
+        "weather_impact_configured": bool(WEATHER_IMPACT_CONFIG),
         "t_max": CONSTRAINTS["T_MAX"]
     }
 
