@@ -179,3 +179,9 @@ Tests were authored but not executed in this remote editing workflow. No actual 
 
 ### Manuscript impact
 Do not report empirical coefficients or improved predictive performance until the trainer is run on independent traversal observations and passes chronological holdout validation. No manuscript quantitative claims are updated.
+
+### Follow-up implementation
+- `Models/WeatherModelHACO.py`: loads a calibrated JSON artifact only when `WEATHER_DELAY_MODEL_PATH` is explicitly set; otherwise routing remains weather-neutral.
+- `experiments/analyze_routing_runs.py`: added paired weather-on/off analysis across scenario, algorithm and seed, with percentile bootstrap confidence intervals, paired sign-flip permutation p-values, paired-difference SD and Cohen's dz. Positive off-minus-on improvement favors weather-on for lower-is-better metrics.
+- The trainer drops constant predictors and reports travel-time MAE in minutes using each held-out row's baseline time. Snowfall is transformed identically at fitting and inference.
+- Main-branch follow-up commits: `133d6e26790275cd23083536f7be2418e2957246`, `da31cb4f12a660b0da0efe470404d907d278f6bb`, `b2426ab52be96e49829f9adedcd9629a01af36e4`, `2ed0d2975d9a4492517a6896ef928fc11accbf15`, `e6f58a4d8dba3391ed9c6057167a0d911f717af0`, `4cba8d980a74918ca94f2f1b76e05186e9e25bd5`.
