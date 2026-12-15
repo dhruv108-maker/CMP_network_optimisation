@@ -12,6 +12,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 
 from builds.visualise import visualize_solution
+from weather_impact import effective_travel_time, edge_delay_factor, WeatherImpactConfig
 
 
 
@@ -150,7 +151,7 @@ def is_feasible(arc, state):
     if arc["v"] in state["visited"]:
         return False
 
-    if state["time"] + arc["travel_time_hr"] * DELAY_FACTOR > CONSTRAINTS["T_MAX"]:
+    if state["time"] + effective_travel_time(arc, WEATHER_CONFIG) > CONSTRAINTS["T_MAX"]:
         return False
 
 
@@ -218,7 +219,7 @@ for iteration in range(MAX_ITER):
             state["path"].append(next_arc)
             state["current"] = next_arc["v"]
             state["visited"].add(next_arc["v"])
-            state["time"] += next_arc["travel_time_hr"] * DELAY_FACTOR  # Apply weather delay
+            state["time"] += effective_travel_time(next_arc, WEATHER_CONFIG)
             if next_arc["mode"] == "air":
                 state["air_count"] += 1
 
@@ -256,4 +257,4 @@ else:
     print("No feasible path found.")
 
 if best_path is not None:
-    visualize_solution(edges_df, best_path, SOURCE, DEST)
+    visualize_solution(edges_df, best_path, SOURCE, DEST)# No weather impact is activated until edge-level weather data and\n# literature/observationally calibrated mode parameters are supplied.\nWEATHER_CONFIG = WeatherImpactConfig()\n\n
