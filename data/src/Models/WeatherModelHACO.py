@@ -2,35 +2,11 @@ import joblib
 import numpy as np
 
 
-# ===============================
-# LOAD WEATHER ML MODEL
-# ===============================
-weather_model = joblib.load("weather_delay_model.pkl")
+from weather_impact import weather_adjusted_travel_time, DEFAULT_WEATHER_CONFIG
 
-
-# ===============================
-# CURRENT WEATHER CONDITIONS
-# ===============================
-current_weather = {
-    "precip_mm": 14,   # mm/day
-    "temp_c": 3,       # °C
-    "cloud_pct": 65,   # %
-    "season": 0        # Winter
-}
-
-weather_input = np.array([[
-    current_weather["precip_mm"],
-    current_weather["temp_c"],
-    current_weather["cloud_pct"],
-    current_weather["season"]
-]])
-
-DELAY_FACTOR = weather_model.predict(weather_input)[0]
-
-print(f"🌦️ Weather delay factor used: {DELAY_FACTOR:.3f}")
-
-
-
+# Neutral until independently calibrated mode-specific parameters and
+# traversal-matched edge weather observations are supplied.
+WEATHER_IMPACT_CONFIG = DEFAULT_WEATHER_CONFIG
 
 import random
 import pandas as pd
@@ -88,11 +64,9 @@ for idx, arc in edges_df.iterrows():
 # HELPER FUNCTIONS
 # ===============================
 def normalized_cost(arc):
-    t_eff = arc["travel_time_hr"] * DELAY_FACTOR
-    c_eff = arc["cost"] * DELAY_FACTOR
-
-    # CO2 less sensitive to weather
-    e_eff = arc["co2_kg"] * (1 + 0.3 * (DELAY_FACTOR - 1))
+    t_eff = weather_adjusted_travel_time(arc, WEATHER_IMPACT_CONFIG)
+    c_eff = arc["cost"]
+    e_eff = arc["co2_kg"]
 
     return (
         t_eff / MU["time"] +
@@ -110,7 +84,7 @@ def is_feasible(arc, state):
     if arc["v"] in state["visited"]:
         return False
 
-    if state["time"] + arc["travel_time_hr"] > CONSTRAINTS["T_MAX"]:
+    if state["time"] + weather_adjusted_travel_time(arc, WEATHER_IMPACT_CONFIG) > CONSTRAINTS["T_MAX"]:
         return False
 
     if arc["mode"] == "air" and state["air_count"] >= CONSTRAINTS["A_MAX"]:
@@ -177,7 +151,7 @@ for iteration in range(MAX_ITER):
             state["path"].append(next_arc)
             state["current"] = next_arc["v"]
             state["visited"].add(next_arc["v"])
-            state["time"] += next_arc["travel_time_hr"] * DELAY_FACTOR  # Apply weather delay
+            state["time"] += weather_adjusted_travel_time(next_arc, WEATHER_IMPACT_CONFIG)
             if next_arc["mode"] == "air":
                 state["air_count"] += 1
 
