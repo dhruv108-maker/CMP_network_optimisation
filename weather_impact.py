@@ -1,10 +1,12 @@
 """Transparent, edge-level weather impact model for CMP experiments.
 
-This module deliberately does not learn delay from weather-only data. A delay
-model needs independent observed delay labels. Until those are supplied, this
-module supports explicitly configured scenario impacts only.
+Weather-only Open-Meteo observations do not contain transport-delay labels.
+Therefore this module does not fabricate an ML target or activate arbitrary
+weather penalties. Configure mode-specific ImpactTerm values only when their
+thresholds and weights are justified by observed operations, literature, or
+engineering standards.
 
-Expected edge weather columns use hourly units:
+Edge weather fields (hourly units):
   precip_mm_h, snowfall_cm_h, wind_speed_kmh, wind_gusts_kmh,
   temp_c, snow_depth_m
 """
@@ -22,32 +24,18 @@ WEATHER_COLUMNS = (
 
 @dataclass(frozen=True)
 class ImpactTerm:
-    """One normalized weather-severity term and its configured delay weight.
-
-    threshold is the onset threshold in the feature's native unit.
-    scale is the additional amount corresponding to unit severity.
-    weight is the fractional-delay contribution at unit severity.
-    All three are scenario/calibration parameters, not learned constants.
-    """
     threshold: float
     scale: float
     weight: float
 
     def severity(self, value: float) -> float:
         if self.scale <= 0 or self.weight < 0:
-            raise ValueError("ImpactTerm requires scale > 0 and weight >= 0")
+            raise ValueError("scale must be positive and weight non-negative")
         return max(0.0, (float(value) - self.threshold) / self.scale)
 
 
 @dataclass(frozen=True)
 class WeatherImpactConfig:
-    """Mode-specific scenario parameters.
-
-    Example:
-      terms={"road": {"precip_mm_h": ImpactTerm(...)}}
-    Keep terms empty until thresholds/weights are supported by literature,
-    engineering standards, or observed operational data.
-    """
     terms: Mapping[str, Mapping[str, ImpactTerm]] = field(default_factory=dict)
     max_delay_fraction: Mapping[str, float] = field(default_factory=dict)
 
@@ -56,7 +44,6 @@ class WeatherImpactConfig:
         terms = self.terms.get(mode, {})
         if not terms:
             return 1.0
-
         contributions = []
         for feature, term in terms.items():
             if feature not in WEATHER_COLUMNS:
@@ -68,17 +55,14 @@ class WeatherImpactConfig:
             if not math.isfinite(value):
                 raise ValueError(f"Non-finite weather value for {feature}")
             contributions.append(term.weight * term.severity(value))
-
         cap = float(self.max_delay_fraction.get(mode, 0.0))
         if cap < 0:
             raise ValueError("Maximum delay fraction cannot be negative")
-        delay_fraction = min(sum(contributions), cap)
-        return 1.0 + delay_fraction
+        return 1.0 + min(sum(contributions), cap)
 
 
 def edge_delay_factor(edge: Mapping[str, object],
                       config: WeatherImpactConfig | None = None) -> float:
-    """Return edge-specific factor; absent weather data means baseline factor 1."""
     if config is None:
         return 1.0
     weather = {name: edge.get(name) for name in WEATHER_COLUMNS}
