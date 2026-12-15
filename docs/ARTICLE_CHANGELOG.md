@@ -150,3 +150,32 @@ No manuscript numerical claims or performance claims are updated. The methods de
 
 ### Validation status
 Tests were updated but not executed in this remote editing workflow. No HACO run, empirical calibration or performance comparison was performed.
+
+## Entry: 2026-12-15, main branch
+
+### Scope
+Replace the handcrafted weighted-hazard/capped-delay equation with a reproducible empirical calibration pipeline and a neutral-by-default runtime factor.
+
+### Files changed
+- `ML/train_weather_delay_model.py`: added a mode-specific OLS trainer using independently observed `actual_time_min` and `baseline_time_min`, a chronological 80/20 holdout, weather-free control comparison, and held-out error reporting. It refuses to fit modes with insufficient observations.
+- `weather_impact.py`: replaced arbitrary hazard weights, sensitivity and cap with a positive multiplicative log-ratio factor `exp(sum(beta_j * severity_j))`; added JSON artifact loading. Coefficients may be signed because observed travel-time deviations can be positive or negative. The default remains neutral.
+- `tests/test_weather_impact.py`: replaced scenario-formula tests with factor positivity, neutral default, artifact loading and a synthetic unit test of the training pipeline. Synthetic data is used only to test implementation, never as research training data.
+
+### Model definition
+The observed target is `y=log(T_actual/T_baseline)`. For each transport mode, fit `y = alpha + gamma_1 sin(hour) + gamma_2 cos(hour) + gamma_3 weekend + sum_j beta_j z_j + error`. Runtime weather factor is `D=exp(sum_j beta_j z_j)`, excluding nuisance time controls and intercept because the network baseline time remains the reference. This guarantees a positive multiplier and allows either increases or decreases relative to baseline. Rain is not included separately from total precipitation, avoiding double-counting.
+
+### Critical data boundary
+The repository's Open-Meteo dataset contains daily weather only; it does not contain observed traversals. The previously rejected GTFS timetable data is not used. The trainer requires an independent traversal table already matched to weather for the same location/date. Daily matching is not hourly traversal exposure and does not establish causality. No empirical model can be trained until such records are supplied.
+
+### Reviewer response mapping
+- Handcrafted formula: removed from the runtime model.
+- Artificial MLP labels: no synthetic labels; legacy formula-trained trainers remain disabled.
+- Edge/mode specificity: coefficients are mode-specific and edge weather features are consumed on each edge.
+- Weather-off comparison: trainer reports a time-control-only comparator; routing-level weather-off vs weather-on requires repeated HACO runs and is not claimed by this change.
+- Statistical significance / stochastic variability / baseline effect sizes: not yet completed; requires repeated route experiment outputs and is documented as pending.
+
+### Validation status
+Tests were authored but not executed in this remote editing workflow. No actual training, calibration metrics, HACO experiments, confidence intervals or significance tests were produced. The synthetic test is a code-path check only.
+
+### Manuscript impact
+Do not report empirical coefficients or improved predictive performance until the trainer is run on independent traversal observations and passes chronological holdout validation. No manuscript quantitative claims are updated.
