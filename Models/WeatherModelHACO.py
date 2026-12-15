@@ -51,6 +51,11 @@ BETA = 2.2
 RHO = 0.15
 Q = 200
 
+# Reproducible paired weather-on/off runs: use identical seed and OD pair.
+HACO_RANDOM_SEED = int(os.getenv("HACO_RANDOM_SEED", "2026"))
+random.seed(HACO_RANDOM_SEED)
+np.random.seed(HACO_RANDOM_SEED)
+
 CONSTRAINTS = {
     "T_MAX": None,
     "A_MAX": 1
@@ -183,7 +188,7 @@ source_candidates = [n for n in G.nodes() if G.out_degree(n) > 0]
 if not source_candidates:
     raise ValueError("No valid source node with outgoing edges.")
 
-SOURCE = random.choice(source_candidates)
+SOURCE = int(os.getenv("HACO_SOURCE", random.choice(source_candidates)))
 
 # SOURCE = 144
 
@@ -207,10 +212,7 @@ reachable = nx.single_source_dijkstra_path_length(
 
 reachable.pop(SOURCE, None)
 
-DEST = max(
-            reachable,
-            key=reachable.get
-        )
+DEST = int(os.getenv("HACO_DEST", max(reachable, key=reachable.get)))
 
 # DEST = 995
 
