@@ -1,0 +1,4 @@
+location,rows,expected_rows,missing_dates,duplicate_dates,missing_cells,date_start,date_end,latitude,longitude
+Kashmir,4018,4018,0,0,72,2015-01-01,2025-12-31,34.5,74.0
+Lucknow,4018,4018,0,0,72,2015-01-01,2025-12-31,26.8467,80.9462
+Siliguri,4018,4018,0,0,72,2015-01-01,2025-12-31,26.7,88.4
