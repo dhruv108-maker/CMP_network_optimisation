@@ -43,7 +43,10 @@ def _design(frame: pd.DataFrame, include_weather: bool):
     ]
     controls = controls[keep_controls]
     if include_weather:
-        weather = frame[WEATHER_FEATURES].astype(float)
+        weather = frame[WEATHER_FEATURES].astype(float).copy()
+        weather["snowfall_log1p_cm"] = 1.0 - np.exp(
+            -weather["snowfall_log1p_cm"].clip(lower=0.0)
+        )
         weather = weather.loc[:, weather.nunique(dropna=False) > 1]
         return pd.concat([controls, weather], axis=1), controls.columns.tolist()
     return controls, controls.columns.tolist()
