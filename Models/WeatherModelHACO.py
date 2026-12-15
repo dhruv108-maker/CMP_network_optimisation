@@ -14,7 +14,9 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from builds.visualise import visualize_solution
 
 
-from weather_impact import (\n    weather_adjusted_travel_time, DEFAULT_WEATHER_CONFIG, load_weather_model\n)
+from weather_impact import (
+    weather_adjusted_travel_time, DEFAULT_WEATHER_CONFIG, load_weather_model
+)
 from weather_edge_mapping import attach_weather_to_edges
 
 # No global corridor factor. Weather impact is evaluated per edge and mode.
