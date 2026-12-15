@@ -9,8 +9,15 @@ from weather_impact import weather_adjusted_travel_time, DEFAULT_WEATHER_CONFIG
 WEATHER_IMPACT_CONFIG = DEFAULT_WEATHER_CONFIG
 
 import random
+import sys
+from pathlib import Path
 import pandas as pd
 from collections import defaultdict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from weather_impact import weather_adjusted_travel_time, DEFAULT_WEATHER_CONFIG
 from visualise import visualize_solution
 
 # ===============================
