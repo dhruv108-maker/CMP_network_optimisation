@@ -1,13 +1,3 @@
-import joblib
-import numpy as np
-
-
-from weather_impact import weather_adjusted_travel_time, DEFAULT_WEATHER_CONFIG
-
-# Neutral until independently calibrated mode-specific parameters and
-# traversal-matched edge weather observations are supplied.
-WEATHER_IMPACT_CONFIG = DEFAULT_WEATHER_CONFIG
-
 import random
 import sys
 from pathlib import Path
