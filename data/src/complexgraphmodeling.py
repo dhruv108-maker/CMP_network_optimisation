@@ -4,7 +4,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 from pathlib import Path
 from math import sqrt
-import joblib
 
 # =========================================================
 # CONFIG
@@ -21,29 +20,9 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 rng = np.random.default_rng(RANDOM_SEED)
 
-# =========================================================
-# LOAD WEATHER ML MODEL
-# =========================================================
-weather_model = joblib.load("weather_delay_model.pkl")
-
-def predict_weather_factor(weather):
-    X = [[
-        weather["precip_mm"],
-        weather["temp_c"],
-        weather["cloud_pct"],
-        weather["season"]
-    ]]
-    return float(weather_model.predict(X)[0])
-
-# Example scenario (can change dynamically)
-current_weather = {
-    "precip_mm": 14,     # mm
-    "temp_c": 3,         # °C
-    "cloud_pct": 65,     # %
-    "season": 0          # Winter
-}
-
-WEATHER_FACTOR = predict_weather_factor(current_weather)
+# Weather is not baked into graph generation. Keep immutable baseline edge
+# attributes; the optimizer applies any calibrated edge-level weather impact
+# exactly once through weather_impact.py.
 
 # =========================================================
 # 1) CITY POSITIONS
@@ -100,10 +79,8 @@ for u, v in G_base.edges():
         base_cost = dist * 0.55
         base_co2 = dist * 0.20
 
-        # ML impact
-        time = base_time * WEATHER_FACTOR
-        cost = base_cost * WEATHER_FACTOR
-        co2 = base_co2 * (1 + 0.3 * (WEATHER_FACTOR - 1))
+        # Preserve baseline values. Weather adjustment belongs in the optimizer.
+        time, cost, co2 = base_time, base_cost, base_co2
 
         for a, b in [(u, v), (v, u)]:
             G.add_edge(
@@ -152,6 +129,6 @@ edges_df.to_csv(OUT_DIR / "edges_weather_89.csv", index=False)
 nx.write_graphml(G, OUT_DIR / "cmp_89_weather.graphml")
 
 print("✅ Weather-aware CMP graph built")
-print("Weather factor used:", round(WEATHER_FACTOR, 3))
+print("Weather impact baked into graph: no (baseline edge values preserved)")
 print("Road km used:", round(road_km, 1))
 print("Rail km used:", round(rail_km, 1))
