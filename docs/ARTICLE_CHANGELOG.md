@@ -190,3 +190,24 @@ Do not report empirical coefficients or improved predictive performance until th
 - Corrected the HACO multiline import for the optional calibrated JSON loader (`f3e5a9b026b7b02371c46330b79115ad8a0c6410`).
 - `Models/WeatherModelHACO.py`: added `HACO_RANDOM_SEED`, `HACO_SOURCE` and `HACO_DEST` environment controls so weather-on/off comparisons can reuse identical random seeds and origin-destination pairs (`07e5ad057cf04a268093b01100ed3a40e6064e2b`).
 - Holdout design construction now preserves observed values for predictors selected on training data, including predictors constant only in the holdout period (`ff27c2a6973b3ce1bb7b735f9fbac12533ec2a1f`).
+
+## Entry: 2026-12-15, main branch
+
+### Scope
+Begin empirical AVL data acquisition using a public timestamped bus GPS archive.
+
+### Files changed
+- `scripts/prepare_delhi_avl_observations.py`: added a daily-SQLite archive reader that inventories `vehicle_feed` schemas and reconstructs consecutive GPS-ping trajectory intervals with observed elapsed time, displacement, speed and midpoint coordinates.
+- `docs/EMPIRICAL_DATA_ACQUISITION.md`: documented the selected IIIT-Delhi/Delhi Open Transit Data archive, download procedure, audit outputs, licensing/provenance and required map-matching/weather stages.
+
+### Source assessment
+The October 2019 Delhi archive is 1.8 GB within a 7.9 GB July/October/November collection. The Zenodo record describes daily SQLite databases with vehicle, route/trip, location, reported-speed and timestamp fields. TGSRTC's published coverage file lists only 2026-11-11, so it was not selected for chronological calibration.
+
+### Method boundary
+The new script reconstructs GPS-to-GPS trajectory intervals, not map-matched named road edges. The `link_key` is a coordinate-pair grouping key only. The archive's documented feed-staleness and day-boundary issues must be audited. Open-Meteo hourly weather matching, road map matching, dry-baseline construction, empirical fitting and chronological evaluation remain pending.
+
+### Manuscript impact
+No empirical coefficient, delay-prediction accuracy, statistical significance or routing improvement is claimed. No manuscript quantitative claims are updated.
+
+### Validation status
+The ingestion script was committed but not executed because the 1.8 GB archive is not present in the repository/runtime. No raw records were downloaded or analysed in this workflow.
