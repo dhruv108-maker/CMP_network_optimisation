@@ -123,3 +123,30 @@ Run `pytest -q tests/test_weather_impact.py`, then both HACO scripts. Validate e
 - `2769d1854dc1685a7d21e84585ea9d8462e2f1c8`, `8ee1dc07477095676ae3990b40217e3d2394ba3a`, `4aa7e9d1f4fbce971c96272b9e8780f0f9cbd661`, `16fd1ae9feb67d930c8c1cbaa904222508ca09b4`: integrate shared edge-time evaluation and correct import/configuration setup in the data/src HACO script.
 - `d56271cbca179b200491560a5ef9f4f837829e1a`: remove global factor from the main HACO implementation.
 
+
+
+## Entry: 2026-12-15, main branch
+
+### Scope
+Harden and make the shared edge-level weather-delay factor auditable without presenting scenario parameters as empirical calibration.
+
+### Files changed
+- `weather_impact.py`: added `weather_delay_components()` to expose the mode, bounded hazard index, scenario delay fraction and final multiplier. Centralized validation of feature weights; retained the neutral default and existing factor/travel-time APIs.
+- `tests/test_weather_impact.py`: expanded tests for auditable components and zero-cap neutrality while retaining coverage of mode specificity, caps, snowfall, missing features and invalid inputs.
+
+### Model definition
+For weighted weather severity features, the bounded hazard index is the normalized weighted mean:
+`H_e = sum(w_k z_e,k) / sum(w_k)`, with each severity in [0,1]. The log1p snowfall feature is mapped to `1-exp(-x)`.
+For each mode:
+`delta_e,m = min(beta_m H_e, delta_max,m)`
+`D_e,m = 1 + delta_e,m`
+`T_weather,e,m = T_base,e,m D_e,m`
+
+### Data and calibration boundary
+The supplied GTFS sample contains scheduled stop-to-stop travel time, while `actual_travel_time_min` and `delay_min` are empty. GTFS timetable data therefore cannot estimate `beta_m`, feature weights or `delta_max,m`. The model remains neutral by default. Any non-neutral config is a sensitivity/scenario assumption until fitted and evaluated against independent observed traversal times.
+
+### Article impact
+No manuscript numerical claims or performance claims are updated. The methods description may explain the hazard-index and capped-factor equations, explicitly identifying their parameters as uncalibrated scenario inputs. Do not claim empirical weather-delay prediction or calibrated weather response.
+
+### Validation status
+Tests were updated but not executed in this remote editing workflow. No HACO run, empirical calibration or performance comparison was performed.
