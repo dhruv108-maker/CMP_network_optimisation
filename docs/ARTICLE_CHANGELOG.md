@@ -188,3 +188,4 @@ Do not report empirical coefficients or improved predictive performance until th
 
 - Holdout matrices are explicitly aligned to the training feature set so a feature constant in training but variable in the later period cannot silently change model dimensionality (`a53c9ebf36083a014fc9dd00e7d9310370270421`).
 - Corrected the HACO multiline import for the optional calibrated JSON loader (`f3e5a9b026b7b02371c46330b79115ad8a0c6410`).
+- `Models/WeatherModelHACO.py`: added `HACO_RANDOM_SEED`, `HACO_SOURCE` and `HACO_DEST` environment controls so weather-on/off comparisons can reuse identical random seeds and origin-destination pairs (`07e5ad057cf04a268093b01100ed3a40e6064e2b`).
